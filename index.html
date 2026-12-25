@@ -1180,5 +1180,48 @@
   }
 })();
 </script>
+
+<!-- 背景音乐：自动尝试播放，被浏览器拦截时第一次轻触/点击即开始 -->
+<audio id="bgm" src="music.mp3" loop preload="auto" playsinline webkit-playsinline x5-playsinline></audio>
+<script>
+(function () {
+  var a = document.getElementById('bgm');
+  if (!a) return;
+  var target = 0.82, started = false, timer = null;
+
+  function fadeIn() {
+    if (timer) return;
+    timer = setInterval(function () {
+      a.volume = Math.min(target, a.volume + 0.05);
+      if (a.volume >= target) { clearInterval(timer); timer = null; }
+    }, 80);
+  }
+
+  function kick() {
+    a.volume = 0;
+    var p = a.play();
+    if (p && p.catch) p.catch(function () {});
+    if (!started) { started = true; fadeIn(); }
+  }
+
+  kick();
+
+  ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function (ev) {
+    window.addEventListener(ev, function () {
+      if (a.paused) kick();
+      else if (started && a.volume < target && !timer) fadeIn();
+    }, { passive: true });
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      a.pause();
+    } else if (started) {
+      var p = a.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+  });
+})();
+</script>
 </body>
 </html>
